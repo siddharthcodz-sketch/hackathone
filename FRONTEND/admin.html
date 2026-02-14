@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ChronicleMap – Historian Verification Panel</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: var(--sandstone); padding: 24px; }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .admin-header h1 { color: var(--deep-maroon); font-size: 1.8rem; }
+    .admin-header a {
+      background: var(--saffron);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .admin-header a:hover { background: #e68a00; }
+    .verify-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 24px;
+    }
+    .verify-card {
+      background: white;
+      border: 1px solid #e8d4b0;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+    .verify-card h3 { color: var(--deep-maroon); margin-bottom: 8px; }
+    .verify-card .meta { font-size: 0.85rem; color: #666; margin-bottom: 12px; }
+    .verify-card img {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .verify-card .desc { font-size: 0.95rem; margin-bottom: 16px; max-height: 80px; overflow: hidden; text-overflow: ellipsis; }
+    .verify-actions { display: flex; gap: 10px; }
+    .verify-actions button {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .btn-approve { background: #2d8a4e; color: white; }
+    .btn-approve:hover { background: #23703d; }
+    .btn-reject { background: #c44; color: white; }
+    .btn-reject:hover { background: #a33; }
+    .empty-state { text-align: center; padding: 60px 20px; color: #666; }
+  </style>
+</head>
+<body>
+  <div class="admin-header">
+    <h1>Historian Verification Panel</h1>
+    <a href="index.html">← Back to Map</a>
+  </div>
+  <div id="verify-container" class="verify-grid">
+    <div class="empty-state">Loading pending submissions...</div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script>
+    (function() {
+      if (typeof firebase === 'undefined') {
+        document.getElementById('verify-container').innerHTML = '<div class="empty-state">Firebase not configured. Add your config to firebase-config.js</div>';
+        return;
+      }
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      const db = firebase.firestore();
+
+      firebase.auth().onAuthStateChanged(async (user) => {
+        if (!user) {
+          window.location.href = 'auth.html?redirect=admin.html';
+          return;
+        }
+        const container = document.getElementById('verify-container');
+        const snapshot = await db.collection('entries').where('verified', '==', false).get();
+        const pending = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        if (pending.length === 0) {
+          container.innerHTML = '<div class="empty-state">No pending submissions to verify. All entries are verified!</div>';
+          return;
+        }
+
+        container.innerHTML = pending.map(e => `
+          <div class="verify-card" data-id="${e.id}">
+            <h3>${e.name || 'Untitled'}</h3>
+            <div class="meta">Year: ${e.year || '—'} | By: ${e.createdBy || 'Unknown'}</div>
+            ${e.imageUrl ? `<img src="${e.imageUrl}" alt="${e.name}">` : ''}
+            <div class="desc">${e.desc || ''}</div>
+            <div class="verify-actions">
+              <button class="btn-approve" data-action="approve">Approve</button>
+              <button class="btn-reject" data-action="reject">Reject</button>
+            </div>
+          </div>
+        `).join('');
+
+        container.querySelectorAll('.verify-card').forEach(card => {
+          const id = card.dataset.id;
+          card.querySelector('.btn-approve').onclick = () => approve(id);
+          card.querySelector('.btn-reject').onclick = () => reject(id);
+        });
+      });
+
+      async function approve(id) {
+        try {
+          await db.collection('entries').doc(id).update({ verified: true, verifiedAt: firebase.firestore.FieldValue.serverTimestamp() });
+          document.querySelector(`[data-id="${id}"]`).remove();
+        } catch (err) { alert('Error: ' + err.message); }
+      }
+      async function reject(id) {
+        if (!confirm('Reject this submission? It will be deleted.')) return;
+        try {
+          await db.collection('entries').doc(id).delete();
+          document.querySelector(`[data-id="${id}"]`).remove();
+        } catch (err) { alert('Error: ' + err.message); }
+      }
+    })();
+  </script>
+</body>
+</html>

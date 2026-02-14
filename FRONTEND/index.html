@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ChronicleMap – India's Living Legacy</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <link rel="stylesheet" href="/FRONTEND/style.css">
+</head>
+<body>
+
+<div id="map"></div>
+<div id="map-coords" class="map-coords"></div>
+
+<nav id="navbar">
+  <div class="nav-container">
+    <div class="logo">
+      <span>ChronicleMap</span>
+      <small>India's Timeless Heritage</small>
+    </div>
+    <div class="nav-right">
+      <a href="/FRONTEND/landing.html" class="nav-btn">Home</a>
+      <button id="sidebar-toggle" class="nav-btn">☰ Explore</button>
+      <div class="user-menu">
+        <button class="nav-btn user-btn" id="user-toggle">
+          Visitor <span class="arrow">▼</span>
+        </button>
+        <div class="dropdown" id="user-dropdown">
+          <button class="role-select" data-role="visitor">Visitor / Resident</button>
+          <button class="role-select" data-role="educator">Educator</button>
+          <button class="role-select" data-role="contributor">Community Member (Contributor)</button>
+          <a href="/FRONTEND/admin.html" class="dropdown-link">Historian Verification</a>
+          <hr>
+          <div id="auth-status">
+            <a href="/FRONTEND/auth.html" class="dropdown-auth-link">Sign In</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div id="sidebar" class="hidden">
+  <h2>ChronicleMap</h2>
+
+  <!-- Timeline Filter -->
+  <div class="timeline-filter">
+    <label>Filter by Era / Year</label>
+    <div class="timeline-controls">
+      <input type="text" id="filter-year-min" placeholder="From (e.g. 1500)" />
+      <span>–</span>
+      <input type="text" id="filter-year-max" placeholder="To (e.g. 1900)" />
+    </div>
+    <div class="timeline-presets">
+      <button type="button" data-era="all">All</button>
+      <button type="button" data-era="ancient">Ancient</button>
+      <button type="button" data-era="medieval">Medieval</button>
+      <button type="button" data-era="colonial">Colonial</button>
+    </div>
+  </div>
+
+  <div id="visitor-view">
+    <p class="intro">Explore India's heritage. Click markers or entries. Filter by timeline above.</p>
+    <div class="search-container">
+      <input type="text" id="search-input" placeholder="Search by name, era or type">
+      <div id="search-suggestions" class="search-suggestions"></div>
+    </div>
+    <div id="entries-list"></div>
+    <div class="impact-card">
+      <h3>Why It Matters</h3>
+      <ul>
+        <li>Over 3,600 ASI-protected monuments in India</li>
+        <li>Community stories & photos preserve what records miss</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="educator-view" style="display:none;">
+    <p class="intro">Use ChronicleMap for lessons on India's cultural legacy. Browse monuments and discuss significance.</p>
+  </div>
+
+  <div id="contributor-view" style="display:none;">
+    <h3>Contribute</h3>
+    <p>Add monuments, photos & stories. Requires sign-in.</p>
+    <form id="upload-form">
+      <label>Place Name *</label>
+      <input type="text" id="input-name" placeholder="e.g. Taj Mahal" required>
+      <label>Coordinates (lat, lng) *</label>
+      <input type="text" id="input-coords" placeholder="e.g. 27.1751, 78.0421" required>
+      <label>Year / Era *</label>
+      <input type="text" id="input-year" placeholder="e.g. 1653 or 14th CE" required>
+      <label>Historical Description *</label>
+      <textarea id="input-desc" rows="5" placeholder="Significance, stories, cultural importance..." required></textarea>
+      <label>Image (file upload)</label>
+      <input type="file" id="input-image" accept="image/jpeg,image/png,image/webp">
+      <button type="submit" id="btn-submit">Submit for Review</button>
+    </form>
+  </div>
+</div>
+
+<!-- Collections Panel -->
+<div id="collections-panel" class="collections-panel hidden">
+  <h3>My Collections</h3>
+  <div id="collections-list"></div>
+  <button id="btn-new-collection" class="nav-btn">+ New Collection</button>
+</div>
+
+<div id="trending-float" class="trending-float">
+  <div class="trending-title">Popular Heritage Sites</div>
+  <div id="trending-list"></div>
+</div>
+
+<script src="/FRONTEND/heritage-data.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+<script src="/FRONTEND/firebase-config.js"></script>
+<script src="/FRONTEND/script.js"></script>
+
+</body>
+</html>
